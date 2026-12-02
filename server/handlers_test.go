@@ -307,6 +307,13 @@ func TestLandingPage(t *testing.T) {
 	if !strings.Contains(string(body), `href="/privacy"`) || !strings.Contains(string(body), `href="/terms"`) {
 		t.Fatalf("landing page harus menautkan /privacy dan /terms")
 	}
+	if navStart := strings.Index(string(body), `<nav class="top-nav"`); navStart < 0 {
+		t.Fatalf("top-nav tidak ditemukan di landing page")
+	} else if navEnd := strings.Index(string(body)[navStart:], `</nav>`); navEnd < 0 ||
+		!strings.Contains(string(body)[navStart:navStart+navEnd], `href="/privacy"`) ||
+		!strings.Contains(string(body)[navStart:navStart+navEnd], `href="/terms"`) {
+		t.Fatalf("navbar landing page harus menautkan /privacy dan /terms")
+	}
 
 	for _, imgPath := range []string{"/main-light.png", "/main-dark.png", "/composer.png"} {
 		imgResp, err := http.Get(srv.URL + imgPath)
