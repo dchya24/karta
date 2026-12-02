@@ -10,6 +10,10 @@ Kontrak ini dipakai bersama `internal/app/oauthrelay.go` di repo utama.
 
 Menyajikan landing page HTML statis aplikasi desktop Karta beserta screenshot tema terang/gelap (`/main-light.png`, `/main-dark.png`) yang di-embed langsung ke dalam binary.
 
+### `GET /privacy` & `GET /terms`
+
+Menyajikan halaman publik Privacy Policy dan Terms of Service (bahasa Inggris, termasuk pengungkapan Google API Services User Data Policy / Limited Use) beserta stylesheet `/legal.css` yang di-embed di binary.
+
 ### `GET /oauth/config`
 
 ```json

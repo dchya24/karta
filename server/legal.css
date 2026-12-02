@@ -1,0 +1,488 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+}
+
+@layer theme, base, layout, components;
+
+@layer theme {
+  :root {
+    --bg-light: #ffffff;
+    --bg-dark: #0d1117;
+    --surface-light: #ffffff;
+    --surface-dark: #141b24;
+    --surface-2-light: #f4f6f8;
+    --surface-2-dark: #1c2532;
+    --border-light: #e2e8f0;
+    --border-dark: #273244;
+    --border-strong-light: #cbd5e1;
+    --border-strong-dark: #38465c;
+    --text-light: #111827;
+    --text-dark: #f3f4f6;
+    --muted-light: #4b5563;
+    --muted-dark: #9ca3af;
+    --accent-light: #0277b5;
+    --accent-dark: #00add8;
+    --accent-fg-light: #ffffff;
+    --accent-fg-dark: #07131d;
+    --accent-soft-light: rgba(2, 132, 199, 0.065);
+    --accent-soft-dark: rgba(0, 173, 216, 0.12);
+
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-2: var(--surface-2-light);
+    --border: var(--border-light);
+    --border-strong: var(--border-strong-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --accent: var(--accent-light);
+    --accent-fg: var(--accent-fg-light);
+    --accent-soft: var(--accent-soft-light);
+
+    --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --max-w: 66rem;
+    --doc-w: 46rem;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+
+    color-scheme: light dark;
+    accent-color: var(--accent);
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface-2-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-fg: var(--accent-fg-dark);
+      --accent-soft: var(--accent-soft-dark);
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --accent-soft: var(--accent-soft-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+      --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    }
+  }
+}
+
+@layer base {
+  html, body, header, nav, main, article, section, footer, aside,
+  h1, h2, h3, p, ul, ol, li, code, div, a, button {
+    box-sizing: border-box;
+  }
+
+  body, h1, h2, h3, p, ul, ol {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    background-image: radial-gradient(68% 360px at 50% 0%, var(--accent-soft), transparent 72%);
+    background-repeat: no-repeat;
+    color: var(--text);
+    line-height: 1.65;
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  p, li {
+    color: var(--muted);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    color: var(--text);
+    background: var(--surface-2);
+    padding-block: 0.08em;
+    padding-inline: 0.3em;
+    border-radius: 4px;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :where(a:any-link, button, [tabindex="-1"]):focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+@layer layout {
+  .container {
+    inline-size: min(var(--max-w), calc(100% - 2.5rem));
+    margin-inline: auto;
+  }
+
+  .site-header {
+    border-block-end: 1px solid var(--border);
+    padding-block: 1rem;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  main {
+    flex: 1;
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .doc {
+    max-inline-size: var(--doc-w);
+  }
+
+  .site-footer {
+    border-block-start: 1px solid var(--border);
+    padding-block: 1.75rem 2.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      inline-size: min(var(--max-w), calc(100% - 1.5rem));
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    background: var(--accent);
+    color: var(--accent-fg);
+    padding-block: 0.5rem;
+    padding-inline: 0.9rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .top-nav ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  .top-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 140ms ease, background-color 140ms ease;
+
+    &:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    &[aria-current="page"] {
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface-2);
+    }
+  }
+
+  .theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.25rem;
+    padding-block: 0.35rem;
+    padding-inline: 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .theme-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .theme-opt-light {
+    display: none;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    .theme-opt-dark {
+      display: none;
+    }
+
+    .theme-opt-light {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+      .theme-opt-dark {
+        display: none;
+      }
+
+      .theme-opt-light {
+        display: inline-flex;
+      }
+    }
+  }
+
+  /* Legal document typography */
+  .doc-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-block-end: 0.65rem;
+  }
+
+  .doc h1 {
+    font-size: clamp(1.95rem, 1.45rem + 1.8vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .doc-meta {
+    margin-block-start: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .doc-callout {
+    margin-block-start: 1.75rem;
+    padding-block: 1.1rem;
+    padding-inline: 1.25rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+  }
+
+  .doc-callout p {
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .doc-callout p + p {
+    margin-block-start: 0.6rem;
+    color: var(--muted);
+  }
+
+  .doc section {
+    margin-block-start: 2.25rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .doc h2 {
+    font-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin-block-end: 0.75rem;
+  }
+
+  .doc h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-block: 1.15rem 0.4rem;
+  }
+
+  .doc p + p {
+    margin-block-start: 0.85rem;
+  }
+
+  .doc ul {
+    margin-block: 0.75rem;
+    padding-inline-start: 1.35rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .doc strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .doc a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  /* Footer */
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 140ms ease;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .top-nav {
+      display: none;
+    }
+
+    .header-inner {
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .top-nav a,
+    .theme-toggle {
+      min-block-size: 2.75rem;
+    }
+  }
+}

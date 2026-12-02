@@ -304,6 +304,9 @@ func TestLandingPage(t *testing.T) {
 	if !strings.Contains(string(body), "Karta") || !strings.Contains(string(body), "main-light.png") || strings.Contains(string(body), "/oauth/exchange") {
 		t.Fatalf("landing page tidak memuat konten Karta yang diharapkan")
 	}
+	if !strings.Contains(string(body), `href="/privacy"`) || !strings.Contains(string(body), `href="/terms"`) {
+		t.Fatalf("landing page harus menautkan /privacy dan /terms")
+	}
 
 	for _, imgPath := range []string{"/main-light.png", "/main-dark.png", "/composer.png"} {
 		imgResp, err := http.Get(srv.URL + imgPath)
@@ -339,6 +342,72 @@ func TestLandingPage(t *testing.T) {
 	postResp.Body.Close()
 	if postResp.StatusCode != http.StatusMethodNotAllowed {
 		t.Fatalf("POST / status = %d, mau 405", postResp.StatusCode)
+	}
+}
+
+func TestLegalPages(t *testing.T) {
+	h, _ := newTestHandler(t, nil)
+	srv := httptest.NewServer(h.routes())
+	t.Cleanup(srv.Close)
+
+	pages := []struct {
+		path  string
+		wants []string
+	}{
+		{"/privacy", []string{"Privacy Policy", "Google API Services User Data Policy", "Limited Use", "privacy@devchya.id", "github.com/dchya24/karta/issues"}},
+		{"/terms", []string{"Terms of Service", "MIT License", "karta.devchya.id", "privacy@devchya.id", "github.com/dchya24/karta/issues"}},
+	}
+	for _, tc := range pages {
+		resp, err := http.Get(srv.URL + tc.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bodyBytes, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		body := string(bodyBytes)
+
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET %s status = %d, mau 200", tc.path, resp.StatusCode)
+		}
+		if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "text/html") {
+			t.Fatalf("GET %s Content-Type = %q, mau text/html", tc.path, ct)
+		}
+		if strings.Contains(body, "fonts.googleapis.com") {
+			t.Fatalf("%s tidak boleh memuat font pihak ketiga", tc.path)
+		}
+		for _, want := range tc.wants {
+			if !strings.Contains(body, want) {
+				t.Fatalf("%s tidak memuat %q", tc.path, want)
+			}
+		}
+
+		headResp, err := http.Head(srv.URL + tc.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		headResp.Body.Close()
+		if headResp.StatusCode != http.StatusOK {
+			t.Fatalf("HEAD %s status = %d, mau 200", tc.path, headResp.StatusCode)
+		}
+
+		postResp, err := http.Post(srv.URL+tc.path, "text/plain", strings.NewReader("x"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		postResp.Body.Close()
+		if postResp.StatusCode != http.StatusMethodNotAllowed {
+			t.Fatalf("POST %s status = %d, mau 405", tc.path, postResp.StatusCode)
+		}
+	}
+
+	cssResp, err := http.Get(srv.URL + "/legal.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cssBytes, _ := io.ReadAll(cssResp.Body)
+	cssResp.Body.Close()
+	if cssResp.StatusCode != http.StatusOK || !strings.HasPrefix(cssResp.Header.Get("Content-Type"), "text/css") || len(cssBytes) == 0 {
+		t.Fatalf("/legal.css: status=%d ct=%q len=%d", cssResp.StatusCode, cssResp.Header.Get("Content-Type"), len(cssBytes))
 	}
 }
 

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("karta-theme");
+        if (mode === "dark" || mode === "light") {
+          document.querySelector('meta[name="color-scheme"]').content = mode;
+        }
+      } catch {}
+    })();
+  </script>
+  <meta name="description" content="Privacy Policy for Karta, a local-first native desktop email client, and its stateless Google OAuth relay at karta.devchya.id.">
+  <meta name="theme-color" content="#111827">
+  <link rel="canonical" href="https://karta.devchya.id/privacy">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Crect x='24' y='24' width='464' height='464' rx='108' fill='%23111827' stroke='%23334155' stroke-width='12'/%3E%3Cpath d='M156 144V368' stroke='%23F8FAFC' stroke-width='46' stroke-linecap='round'/%3E%3Cpath d='M356 144L224 256L356 368' stroke='%2300ADD8' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='356' cy='256' r='22' fill='%23F8FAFC'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Karta">
+  <meta property="og:url" content="https://karta.devchya.id/privacy">
+  <meta property="og:title" content="Privacy Policy — Karta">
+  <meta property="og:description" content="How Karta handles local email data, OS keyring credentials, Google OAuth access, and the stateless relay server.">
+  <title>Privacy Policy — Karta</title>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="32" height="32" viewBox="0 0 512 512" fill="none" role="img" aria-label="Karta logo">
+          <rect x="24" y="24" width="464" height="464" rx="108" fill="#111827" stroke="#334155" stroke-width="12"/>
+          <path d="M156 144V368" stroke="#F8FAFC" stroke-width="46" stroke-linecap="round"/>
+          <path d="M356 144L224 256L356 368" stroke="#00ADD8" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="356" cy="256" r="22" fill="#F8FAFC"/>
+        </svg>
+        <span>Karta</span>
+      </a>
+      <div class="header-right">
+        <nav class="top-nav" aria-label="Primary">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/privacy" aria-current="page">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="https://github.com/dchya24/karta">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span class="theme-opt theme-opt-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span>Dark<span class="visually-hidden"> — switch to dark theme</span></span>
+          </span>
+          <span class="theme-opt theme-opt-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Light<span class="visually-hidden"> — switch to light theme</span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <article class="doc">
+        <p class="doc-kicker">Legal · Privacy</p>
+        <h1 id="content" tabindex="-1">Privacy Policy</h1>
+        <p class="doc-meta">Effective date: <time datetime="2026-12-02">December 2, 2026</time> · Applies to Karta desktop app &amp; <code>karta.devchya.id</code></p>
+
+        <div class="doc-callout">
+          <p><strong>Plain summary:</strong> Karta is a local-first, open-source desktop email client. Your emails, search index, and credentials stay on your own computer. Karta does not collect telemetry, run analytics, sell data, or store your emails or OAuth tokens on any Karta server.</p>
+        </div>
+
+        <section aria-labelledby="scope">
+          <h2 id="scope">1. Scope</h2>
+          <p>This Privacy Policy explains how <strong>Karta</strong> (the open-source desktop email client for Linux, macOS, and Windows) and the public website and OAuth relay service hosted at <code>https://karta.devchya.id</code> handle information.</p>
+          <p>The entire source code for both the desktop application and the OAuth relay is publicly inspectable at <a href="https://github.com/dchya24/karta">github.com/dchya24/karta</a> under the MIT License.</p>
+        </section>
+
+        <section aria-labelledby="local-data">
+          <h2 id="local-data">2. Data Stored Locally on Your Device</h2>
+          <p>When you connect an email account (such as Gmail or any IMAP/SMTP server), Karta connects directly from your computer to your email provider. Data processed by the application stays on your device:</p>
+          <ul>
+            <li><strong>Email cache and search index:</strong> Folder metadata, message headers, plain-text content, raw HTML fallback (for the optional "Open in Browser" action), message flags (read, starred, draft), and cached attachments are stored locally in a SQLite database with an FTS5 search index.</li>
+            <li><strong>Account credentials and OAuth tokens:</strong> IMAP/SMTP passwords and Google OAuth tokens (<code>access_token</code> and <code>refresh_token</code>) are stored in your operating system's native keyring (macOS Keychain, Windows Credential Manager, or Linux Secret Service). They are never written to plaintext config files or the SQLite database.</li>
+            <li><strong>App preferences:</strong> UI preferences (such as theme selection) and the public OAuth <code>client_id</code> cache (<code>oauth-client.json</code>) are stored in your local user configuration directory.</li>
+          </ul>
+          <p>Karta does not require a Karta user account and includes no telemetry, crash reporting, analytics SDKs, or advertising trackers.</p>
+        </section>
+
+        <section aria-labelledby="google-data">
+          <h2 id="google-data">3. Google User Data &amp; OAuth Permissions</h2>
+          <p>If you choose to sign in with Google, Karta requests the following OAuth 2.0 scopes using PKCE (<code>S256</code>) and a local loopback callback (<code>http://127.0.0.1</code>):</p>
+          <ul>
+            <li><code>openid</code> and <code>email</code> — used solely to read your Google email address from the returned <code>id_token</code> so Karta can automatically configure your Gmail account.</li>
+            <li><code>https://mail.google.com/</code> — used solely to connect directly to Gmail's IMAP and SMTP servers via XOAUTH2 so you can synchronize, read, search, compose, reply, forward, archive, star, delete, manage drafts, and export your own emails locally on your device.</li>
+          </ul>
+
+          <h3>Google API Services User Data Policy (Limited Use)</h3>
+          <p>Karta's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+          <p>Specifically, with respect to data obtained through Google APIs:</p>
+          <ul>
+            <li>Karta accesses your Gmail data only to provide the core user-facing email client features directly on your device.</li>
+            <li>Karta does <strong>not</strong> sell, rent, or transfer Google user data to third parties, data brokers, or advertisers.</li>
+            <li>Karta does <strong>not</strong> use Google user data for serving advertisements, profiling, or marketing.</li>
+            <li>Karta does <strong>not</strong> allow humans to read your email data.</li>
+            <li>Karta does <strong>not</strong> use Google Workspace or Gmail API data to develop, improve, or train generalized artificial intelligence (AI) or machine learning (ML) models.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="oauth-relay">
+          <h2 id="oauth-relay">4. Stateless OAuth Relay (<code>karta.devchya.id</code>)</h2>
+          <p>Because an open-source desktop binary cannot keep a Google OAuth <code>client_secret</code> confidential, official Karta builds use a minimal, stateless OAuth relay hosted at <code>https://karta.devchya.id</code>:</p>
+          <ul>
+            <li><code>GET /oauth/config</code> returns only the public Google OAuth <code>client_id</code>.</li>
+            <li><code>POST /oauth/exchange</code> receives your authorization code and PKCE verifier (or refresh token), attaches the server's <code>client_id</code> and <code>client_secret</code>, forwards the request over HTTPS to <code>https://oauth2.googleapis.com/token</code>, and returns Google's response directly to your Karta desktop app.</li>
+          </ul>
+          <p>The relay server has <strong>no database and no persistent storage</strong>. It does not store, inspect, cache, or log authorization codes, access tokens, refresh tokens, email addresses, or email content.</p>
+          <p>For operational reliability and abuse prevention, the server records minimal standard HTTP access logs (request method, path, HTTP status code, and latency — never request bodies or tokens) and enforces an in-memory per-IP rate limit (~10 requests per minute) that discards IP entries after each one-minute window.</p>
+          <p>You may bypass the hosted relay at any time by supplying your own Google OAuth client credentials locally via environment variables or <code>oauth.json</code>, or by self-hosting the open-source relay server.</p>
+        </section>
+
+        <section aria-labelledby="website">
+          <h2 id="website">5. Website &amp; External Requests</h2>
+          <p>The public website at <code>https://karta.devchya.id</code> serves static HTML pages and self-hosted fonts without third-party analytics, ads, or tracking cookies.</p>
+          <ul>
+            <li><strong>Theme preference:</strong> Selecting light or dark mode saves a single key (<code>karta-theme</code>) in your browser's <code>localStorage</code>.</li>
+            <li><strong>Latest release label:</strong> The landing page fetches public release metadata from GitHub's API (<code>api.github.com</code>) in your browser solely to display the latest release version.</li>
+            <li><strong>Open in Browser (desktop app):</strong> If you explicitly click "Open in Browser" on an HTML email in Karta, Karta writes that message's HTML to a temporary local file and opens it in your default browser. Any remote images or links loaded by your browser are governed by those external websites' privacy policies.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="retention">
+          <h2 id="retention">6. Data Retention, Deletion &amp; Revoking Access</h2>
+          <p>Because Karta stores your email data and credentials only on your own device and retains no user data on its servers, you have full control over retention and deletion:</p>
+          <ul>
+            <li><strong>Remove an account in Karta:</strong> Deleting an account inside Karta removes its local cached messages and deletes its stored password or OAuth tokens from your OS keyring.</li>
+            <li><strong>Delete all local data:</strong> Uninstalling Karta and deleting its local config/data folder permanently removes all local databases and settings.</li>
+            <li><strong>Revoke Google access:</strong> You can revoke Karta's access to your Google account at any time from your <a href="https://myaccount.google.com/permissions">Google Account Permissions</a> page.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="security">
+          <h2 id="security">7. Data Security</h2>
+          <p>All network communication between Karta, the OAuth relay, Google's OAuth endpoints, and your IMAP/SMTP servers uses TLS/HTTPS encryption. OAuth sign-in uses PKCE (<code>S256</code>) and state verification, and credentials are isolated in the operating system's native keyring.</p>
+        </section>
+
+        <section aria-labelledby="changes">
+          <h2 id="changes">8. Changes to This Policy</h2>
+          <p>We may update this Privacy Policy as Karta evolves. Any updates will be published on this page with an updated effective date and recorded in the public commit history on GitHub.</p>
+        </section>
+
+        <section aria-labelledby="contact">
+          <h2 id="contact">9. Contact</h2>
+          <p>If you have questions or privacy concerns regarding Karta or this Privacy Policy, you can contact the maintainer via:</p>
+          <ul>
+            <li><strong>Email:</strong> <a href="mailto:privacy@devchya.id">privacy@devchya.id</a></li>
+            <li><strong>GitHub Issues:</strong> <a href="https://github.com/dchya24/karta/issues">github.com/dchya24/karta/issues</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Karta — Native Desktop Email Client · Linux, macOS, Windows</span>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="https://github.com/dchya24/karta/releases/latest">Releases</a>
+        <a href="https://github.com/dchya24/karta">GitHub</a>
+        <a href="https://github.com/dchya24/karta/blob/master/LICENSE">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+      const systemDark = () => window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+
+      const currentScheme = () => {
+        if (themeMeta.content === "dark" || themeMeta.content === "light") return themeMeta.content;
+        return systemDark() ? "dark" : "light";
+      };
+
+      const applyStored = (val) => {
+        themeMeta.content = val === "dark" || val === "light" ? val : "light dark";
+      };
+
+      themeToggle.addEventListener("click", () => {
+        const target = currentScheme() === "dark" ? "light" : "dark";
+        const osScheme = systemDark() ? "dark" : "light";
+        if (target === osScheme) {
+          applyStored(null);
+          try { localStorage.removeItem("karta-theme"); } catch {}
+        } else {
+          applyStored(target);
+          try { localStorage.setItem("karta-theme", target); } catch {}
+        }
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === "karta-theme") {
+          applyStored(event.newValue);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("karta-theme");
+        if (mode === "dark" || mode === "light") {
+          document.querySelector('meta[name="color-scheme"]').content = mode;
+        }
+      } catch {}
+    })();
+  </script>
+  <meta name="description" content="Terms of Service for Karta, an open-source native desktop email client, and its hosted stateless OAuth relay at karta.devchya.id.">
+  <meta name="theme-color" content="#111827">
+  <link rel="canonical" href="https://karta.devchya.id/terms">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Crect x='24' y='24' width='464' height='464' rx='108' fill='%23111827' stroke='%23334155' stroke-width='12'/%3E%3Cpath d='M156 144V368' stroke='%23F8FAFC' stroke-width='46' stroke-linecap='round'/%3E%3Cpath d='M356 144L224 256L356 368' stroke='%2300ADD8' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='356' cy='256' r='22' fill='%23F8FAFC'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Karta">
+  <meta property="og:url" content="https://karta.devchya.id/terms">
+  <meta property="og:title" content="Terms of Service — Karta">
+  <meta property="og:description" content="Terms governing use of the Karta desktop email client and the hosted OAuth relay at karta.devchya.id.">
+  <title>Terms of Service — Karta</title>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="32" height="32" viewBox="0 0 512 512" fill="none" role="img" aria-label="Karta logo">
+          <rect x="24" y="24" width="464" height="464" rx="108" fill="#111827" stroke="#334155" stroke-width="12"/>
+          <path d="M156 144V368" stroke="#F8FAFC" stroke-width="46" stroke-linecap="round"/>
+          <path d="M356 144L224 256L356 368" stroke="#00ADD8" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="356" cy="256" r="22" fill="#F8FAFC"/>
+        </svg>
+        <span>Karta</span>
+      </a>
+      <div class="header-right">
+        <nav class="top-nav" aria-label="Primary">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms" aria-current="page">Terms of Service</a></li>
+            <li><a href="https://github.com/dchya24/karta">GitHub</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span class="theme-opt theme-opt-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span>Dark<span class="visually-hidden"> — switch to dark theme</span></span>
+          </span>
+          <span class="theme-opt theme-opt-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Light<span class="visually-hidden"> — switch to light theme</span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <article class="doc">
+        <p class="doc-kicker">Legal · Terms</p>
+        <h1 id="content" tabindex="-1">Terms of Service</h1>
+        <p class="doc-meta">Effective date: <time datetime="2026-12-02">December 2, 2026</time> · Applies to Karta desktop app &amp; <code>karta.devchya.id</code></p>
+
+        <div class="doc-callout">
+          <p><strong>Plain summary:</strong> Karta is free, open-source software licensed under the MIT License. The software and the hosted OAuth relay at <code>karta.devchya.id</code> are provided "as is" on a best-effort basis without warranties.</p>
+        </div>
+
+        <section aria-labelledby="acceptance">
+          <h2 id="acceptance">1. Acceptance of Terms</h2>
+          <p>By downloading, installing, or using the <strong>Karta</strong> desktop application, or by accessing the website or hosted OAuth relay service at <code>https://karta.devchya.id</code> (collectively, the "Service"), you agree to these Terms of Service and our <a href="/privacy">Privacy Policy</a>. If you do not agree, do not use the Service.</p>
+        </section>
+
+        <section aria-labelledby="license">
+          <h2 id="license">2. Open-Source License</h2>
+          <p>The Karta desktop application and OAuth relay source code are released under the <a href="https://github.com/dchya24/karta/blob/master/LICENSE">MIT License</a>. Your rights to copy, modify, redistribute, and self-host the source code are governed by the MIT License, and nothing in these Terms restricts those rights.</p>
+        </section>
+
+        <section aria-labelledby="service-desc">
+          <h2 id="service-desc">3. Description of the Service</h2>
+          <p>Karta is a local-first desktop email client that connects directly from your device to your email providers (such as Gmail or standard IMAP/SMTP servers). Karta does not provide email hosting, email accounts, or cloud storage for your messages.</p>
+          <p>To support one-click Google sign-in without embedding OAuth secrets in the desktop binary, the maintainer operates a free, stateless OAuth token relay at <code>https://karta.devchya.id</code>. The relay only forwards OAuth token exchange and refresh requests to Google and stores no user data.</p>
+        </section>
+
+        <section aria-labelledby="responsibilities">
+          <h2 id="responsibilities">4. User Responsibilities &amp; Acceptable Use</h2>
+          <p>When using Karta and the hosted OAuth relay, you agree that:</p>
+          <ul>
+            <li>You are responsible for securing your device, operating system keyring, local email database, backups, and email account credentials.</li>
+            <li>You will comply with all applicable laws and with the terms of service and acceptable-use policies of your email providers (including Google Terms of Service and Gmail Program Policies).</li>
+            <li>You will not abuse, flood, probe, disrupt, or attempt to bypass rate limits on the hosted OAuth relay at <code>https://karta.devchya.id</code>, nor use it for automated traffic unrelated to legitimate Karta sign-in and token refresh.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="third-party">
+          <h2 id="third-party">5. Third-Party Email Providers</h2>
+          <p>Karta interoperates with third-party email providers such as Google Gmail and independent IMAP/SMTP servers. Karta is an independent open-source project and is not affiliated with, endorsed by, or sponsored by Google LLC or any other email provider.</p>
+          <p>The availability, authentication requirements, rate limits, and policies of third-party providers are outside our control. Changes by a third-party provider may affect how Karta connects to that provider.</p>
+        </section>
+
+        <section aria-labelledby="availability">
+          <h2 id="availability">6. Availability &amp; Changes to the Hosted Relay</h2>
+          <p>The hosted OAuth relay at <code>https://karta.devchya.id</code> is provided free of charge on a best-effort basis with no uptime guarantee or service-level agreement (SLA). We may modify, rate-limit, suspend, or discontinue the hosted relay at any time without notice.</p>
+          <p>Because Karta and the relay are open source, you may self-host the relay or configure your own Google OAuth client credentials locally at any time.</p>
+        </section>
+
+        <section aria-labelledby="disclaimer">
+          <h2 id="disclaimer">7. Disclaimer of Warranties</h2>
+          <p>Consistent with the MIT License, Karta, the website, and the hosted OAuth relay are provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, non-infringement, accuracy, or uninterrupted availability.</p>
+        </section>
+
+        <section aria-labelledby="liability">
+          <h2 id="liability">8. Limitation of Liability</h2>
+          <p>To the fullest extent permitted by applicable law, the authors, contributors, and maintainers of Karta shall not be liable for any direct, indirect, incidental, special, consequential, or exemplary damages — including loss of emails, data, credentials, profits, or access to third-party accounts — arising out of or related to your use of or inability to use Karta or the hosted OAuth relay.</p>
+        </section>
+
+        <section aria-labelledby="privacy-ref">
+          <h2 id="privacy-ref">9. Privacy</h2>
+          <p>Our handling of data is described in our <a href="/privacy">Privacy Policy</a>, which is incorporated into these Terms by reference.</p>
+        </section>
+
+        <section aria-labelledby="updates">
+          <h2 id="updates">10. Changes to These Terms</h2>
+          <p>We may update these Terms of Service from time to time. Updated terms take effect when posted on this page with a revised effective date. Continued use of Karta or the hosted OAuth relay after changes are posted constitutes acceptance of the revised Terms.</p>
+        </section>
+
+        <section aria-labelledby="contact">
+          <h2 id="contact">11. Contact</h2>
+          <p>Questions about these Terms of Service can be directed to the maintainer via:</p>
+          <ul>
+            <li><strong>Email:</strong> <a href="mailto:privacy@devchya.id">privacy@devchya.id</a></li>
+            <li><strong>GitHub Issues:</strong> <a href="https://github.com/dchya24/karta/issues">github.com/dchya24/karta/issues</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Karta — Native Desktop Email Client · Linux, macOS, Windows</span>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="https://github.com/dchya24/karta/releases/latest">Releases</a>
+        <a href="https://github.com/dchya24/karta">GitHub</a>
+        <a href="https://github.com/dchya24/karta/blob/master/LICENSE">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+      const systemDark = () => window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+
+      const currentScheme = () => {
+        if (themeMeta.content === "dark" || themeMeta.content === "light") return themeMeta.content;
+        return systemDark() ? "dark" : "light";
+      };
+
+      const applyStored = (val) => {
+        themeMeta.content = val === "dark" || val === "light" ? val : "light dark";
+      };
+
+      themeToggle.addEventListener("click", () => {
+        const target = currentScheme() === "dark" ? "light" : "dark";
+        const osScheme = systemDark() ? "dark" : "light";
+        if (target === osScheme) {
+          applyStored(null);
+          try { localStorage.removeItem("karta-theme"); } catch {}
+        } else {
+          applyStored(target);
+          try { localStorage.setItem("karta-theme", target); } catch {}
+        }
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === "karta-theme") {
+          applyStored(event.newValue);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

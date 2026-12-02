@@ -17,6 +17,15 @@ import (
 //go:embed landing.html
 var landingHTML []byte
 
+//go:embed privacy.html
+var privacyHTML []byte
+
+//go:embed terms.html
+var termsHTML []byte
+
+//go:embed legal.css
+var legalCSS []byte
+
 //go:embed main-light.png
 var mainLightPNG []byte
 
@@ -32,6 +41,9 @@ var composerPNG []byte
 // Konstanta endpoint relay.
 const (
 	pathLanding   = "/"
+	pathPrivacy   = "/privacy"
+	pathTerms     = "/terms"
+	pathLegalCSS  = "/legal.css"
 	pathMainLight = "/main-light.png"
 	pathMainDark  = "/main-dark.png"
 	pathComposer  = "/composer.png"
@@ -87,6 +99,9 @@ type oauthHandler struct {
 func (h *oauthHandler) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc(pathLanding, h.handleLanding)
+	mux.HandleFunc(pathPrivacy, serveStatic("text/html; charset=utf-8", privacyHTML))
+	mux.HandleFunc(pathTerms, serveStatic("text/html; charset=utf-8", termsHTML))
+	mux.HandleFunc(pathLegalCSS, serveStatic("text/css; charset=utf-8", legalCSS))
 	mux.HandleFunc(pathMainLight, serveStatic("image/png", mainLightPNG))
 	mux.HandleFunc(pathMainDark, serveStatic("image/png", mainDarkPNG))
 	mux.HandleFunc(pathComposer, serveStatic("image/png", composerPNG))
