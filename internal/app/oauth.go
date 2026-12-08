@@ -301,7 +301,9 @@ func (s *Service) oauthToken(ctx context.Context, email string) (string, error) 
 // access token lewat relay (mode rilis) atau Google langsung (mode lokal
 // dengan secret di env/file). Respons tanpa refresh_token memakai yang lama.
 func (s *Service) refreshOAuthToken(ctx context.Context, tok oauth2.Token) (*oauth2.Token, error) {
-	if tok.Valid() {
+	// Token tersimpan tanpa Expiry (hasil parse lama yang kehilangan
+	// expires_in) tak bisa dinilai Valid() — refresh bila perlu.
+	if tok.Valid() && !tok.Expiry.IsZero() {
 		return &tok, nil
 	}
 	if tok.RefreshToken == "" {

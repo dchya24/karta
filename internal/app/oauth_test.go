@@ -264,6 +264,14 @@ func TestParseGoogleToken(t *testing.T) {
 	if tok.AccessToken != "ya29.x" || !tok.Valid() {
 		t.Fatalf("token salah: %+v", tok)
 	}
+	// Expiry wajib terisi dari expires_in; kalau zero, Valid() tidak
+	// pernah salah dan token basi dipakai terus (IMAP AUTHENTICATIONFAILED).
+	if tok.Expiry.IsZero() {
+		t.Fatal("Expiry zero: expires_in tidak dipetakan")
+	}
+	if d := time.Until(tok.Expiry); d < time.Hour-2*time.Minute || d > time.Hour {
+		t.Fatalf("Expiry tidak sesuai expires_in: %v", d)
+	}
 	if scope, _ := tok.Extra("scope").(string); !hasGmailScope(scope) {
 		t.Fatalf("scope hilang: %v", tok.Extra("scope"))
 	}

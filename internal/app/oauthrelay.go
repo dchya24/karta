@@ -101,6 +101,13 @@ func parseGoogleToken(body []byte) (*oauth2.Token, error) {
 	if resp.AccessToken == "" {
 		return nil, fmt.Errorf("respons token tanpa access_token: %s", body)
 	}
+	// Google kirim expires_in (detik) tapi tag json oauth2.Token.Expiry
+	// hanya menerima "expiry" — tanpa ini Expiry zero, dan Token.Valid()
+	// menganggap token zero-expiry tak pernah kedaluwarsa (IMAP ditolak
+	// AUTHENTICATIONFAILED setelah access token lewat ~1 jam).
+	if resp.ExpiresIn > 0 {
+		resp.Expiry = time.Now().Add(time.Duration(resp.ExpiresIn) * time.Second)
+	}
 	extra := url.Values{"scope": []string{resp.Scope}, "id_token": []string{resp.IDToken}}
 	return resp.Token.WithExtra(extra), nil
 }
