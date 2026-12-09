@@ -278,7 +278,7 @@ func (s *Service) oauthToken(ctx context.Context, email string) (string, error) 
 	}
 	fresh, err := s.refreshOAuthToken(ctx, tok)
 	if err != nil {
-		if isOAuthTokenRevoked(err) {
+		if isOAuthTokenRevoked(err) || errors.Is(err, errNoRefreshToken) {
 			return "", &OAuthReloginError{Email: email, Err: err}
 		}
 		return "", fmt.Errorf("perbarui token %s: %w", email, err)
@@ -307,18 +307,31 @@ func (s *Service) refreshOAuthToken(ctx context.Context, tok oauth2.Token) (*oau
 		return &tok, nil
 	}
 	if tok.RefreshToken == "" {
-		return nil, fmt.Errorf("refresh token tidak ada")
+		return nil, errNoRefreshToken
 	}
 	creds, err := s.oauthConfig(ctx)
 	if err != nil {
 		return nil, err
 	}
+	var fresh *oauth2.Token
 	if creds.Relay {
-		return relayRefreshToken(ctx, tok.RefreshToken)
+		fresh, err = relayRefreshToken(ctx, tok.RefreshToken)
+	} else {
+		conf := &oauth2.Config{ClientID: creds.ClientID, ClientSecret: creds.Secret, Endpoint: google.Endpoint}
+		fresh, err = conf.TokenSource(ctx, &tok).Token()
 	}
-	conf := &oauth2.Config{ClientID: creds.ClientID, ClientSecret: creds.Secret, Endpoint: google.Endpoint}
-	return conf.TokenSource(ctx, &tok).Token()
+	if err != nil {
+		return nil, err
+	}
+	// Google tidak mengirim refresh_token ulang saat refresh; pertahankan yang
+	// lama agar token tersimpan tetap bisa diperbarui berikutnya.
+	if fresh.RefreshToken == "" {
+		fresh.RefreshToken = tok.RefreshToken
+	}
+	return fresh, nil
 }
+
+var errNoRefreshToken = errors.New("refresh token tidak ada")
 
 // StartOAuthLogin menjalankan flow penuh di goroutine: buka browser,
 // tunggu callback, tukar code, lapor email akun + hasil via onDone.
