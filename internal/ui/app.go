@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -66,16 +67,19 @@ func folderLabel(f app.Folder) string {
 type state struct {
 	svc       *app.Service
 	win       *mygo.Window
-	sections  []accFolders // satu bagian per akun, urut email
-	folderAcc map[int]int  // folderID → accountID
-	account   int          // akun terpilih
-	folder    int          // folder terpilih (ID)
-	folderSel string       // pilihan sidebar (sectionKey)
+	sections  []accFolders  // satu bagian per akun, urut email
+	folderAcc map[int]int   // folderID → accountID
+	account   int           // akun terpilih
+	folder    int           // folder terpilih (ID)
+	folderSel string        // pilihan sidebar (sectionKey)
+	secOpen   map[int]*bool // status buka/tutup bagian sidebar per akun
 	query     string
 	searchRef ui.Handle
-	list      ui.ListState
-	msgs      []app.MessageHeader
-	selected  int
+	// searchScope memilih cakupan pencarian: Folder | Akun | Semua.
+	searchScope string
+	list        ui.ListState
+	msgs        []app.MessageHeader
+	selected    int
 
 	// cache dokumen reading pane (richtext read-only dengan tautan klik)
 	readerID      int
@@ -123,7 +127,8 @@ type state struct {
 
 	// composer
 	composerOpen              bool
-	composerMode              string // new | reply | forward
+	composerMode              string // new | reply | forward | draft
+	dDraftID                  int    // > 0 = mengedit draft tersimpan
 	dTo, dCc, dSubject, dBody string
 	dDoc                      *richtext.Document
 	dFiles                    []string
@@ -139,7 +144,8 @@ func SetReadyLogger(fn func()) { readyLogger = fn }
 // Run membuka window utama, memulai worker sinkronisasi, dan menjalankan
 // loop aplikasi sampai keluar.
 func Run(svc *app.Service) error {
-	st := &state{svc: svc, fetching: map[int]bool{}, fetchErr: map[int]string{}}
+	st := &state{svc: svc, fetching: map[int]bool{}, fetchErr: map[int]string{},
+		searchScope: "Folder"}
 	switch loadPrefs().Appearance {
 	case "light":
 		st.theme = kartaTheme(false)
@@ -260,10 +266,18 @@ func (s *state) reloadFolders() {
 
 // reloadMessages memuat daftar percakapan folder terpilih + filter query.
 // Tanpa query: satu baris per thread (pesan terbarunya) dengan jumlah anggota.
-// Dengan query: hasil pencarian flat per pesan (ListThreads delegasi FTS).
+// Dengan query: hasil pencarian FTS5 sesuai cakupan (folder/akun/semua).
 func (s *state) reloadMessages() {
 	s.clearBulk() // pindah folder / reload daftar selalu kosongkan pilihan bulk
-	msgs, err := s.svc.ListThreads(s.folder, s.query)
+	var (
+		msgs []app.MessageHeader
+		err  error
+	)
+	if s.query == "" {
+		msgs, err = s.svc.ListThreads(s.folder, "")
+	} else {
+		msgs, err = s.svc.Search(scopeOf(s.searchScope), s.folder, s.account, s.query)
+	}
 	if err != nil {
 		log.Printf("ui: pesan: %v", err)
 		return
@@ -493,9 +507,18 @@ func (s *state) view(c *ui.Context) {
 			})
 			if len(s.sections) > 0 {
 				if ui.Sidebar(c, &s.folderSel, func() {
+					if s.secOpen == nil {
+						s.secOpen = map[int]*bool{}
+					}
 					for _, sec := range s.sections {
 						acc, folders := sec.acc, sec.folders
-						ui.SidebarSection(c, acc.Email, nil, func() {
+						open, ok := s.secOpen[acc.ID]
+						if !ok {
+							v := acc.ID == s.account
+							open = &v
+							s.secOpen[acc.ID] = open
+						}
+						ui.SidebarSection(c, acc.Email, open, func() {
 							for _, f := range folders {
 								ui.SidebarItem(c, sectionKey(f), nil, folderLabel(f)).Children(func() {
 									if f.Unread > 0 {
@@ -545,6 +568,10 @@ func (s *state) view(c *ui.Context) {
 				ui.Row(c).Padding(8, 10).Gap(6).AlignItems(ui.Center).Children(func() {
 					if ui.TextInput(c.Key("a-query"), &s.query).Bind(&s.searchRef).Grow(1).
 						Placeholder("Cari… (/)").Label("Cari").Changed() {
+						s.reloadMessages()
+					}
+					if ui.Select(c, &s.searchScope, []string{"Folder", "Akun", "Semua"}).
+						Label("Cakupan pencarian").Changed() && s.query != "" {
 						s.reloadMessages()
 					}
 					if ui.Button(c, "Tulis").Label("Tulis email baru").Clicked() {
@@ -749,6 +776,9 @@ func (s *state) row(c *ui.Context, i int) {
 		if m.Unread {
 			ui.Textf(c, "●").FontSize(8).TextColor(t.Accent)
 		}
+		if m.Starred {
+			ui.Textf(c, "★").FontSize(11).TextColor(t.Accent)
+		}
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			senderText := ui.Textf(c, "%s%s", sender, suffix).FontWeight(weight).Grow(0)
 			subjectText := ui.Textf(c, "%s", subject).FontSize(12)
@@ -762,6 +792,9 @@ func (s *state) row(c *ui.Context, i int) {
 				subjectText.TextColor(t.AccentText)
 			} else {
 				subjectText.TextColor(t.TextMuted)
+			}
+			if m.Snippet != "" {
+				ui.Textf(c, "%s", m.Snippet).FontSize(11).TextColor(t.TextMuted)
 			}
 		})
 		// Baris thread: badge jumlah anggota percakapan (baris = pesan
@@ -965,6 +998,18 @@ func (s *state) readingPane(c *ui.Context) {
 		if ui.Button(c, readLabel).Label("Tandai " + readLabel).Clicked() {
 			s.toggleRead(m.ID, m.Unread)
 		}
+		starLabel := "Bintang"
+		if m.Starred {
+			starLabel = "Hapus bintang"
+		}
+		if ui.Button(c, starLabel).Label(starLabel).Clicked() {
+			s.toggleStar(m.ID, !m.Starred)
+		}
+		if m.Draft {
+			if ui.Button(c, "Edit draft").Label("Edit draft tersimpan").Clicked() {
+				s.editDraft(m.ID)
+			}
+		}
 		if ui.Button(c, "Arsip").Clicked() {
 			s.archiveMessage(m.ID)
 		}
@@ -1003,6 +1048,9 @@ func (s *state) readingPane(c *ui.Context) {
 	ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 		if len(m.Attachments) > 0 {
 			ui.Text(c, "Lampiran:").TextColor(t.TextMuted).FontSize(12)
+			if ui.Button(c, "Simpan Semua").Label("Simpan semua lampiran").Clicked() {
+				s.saveAllAttachments(m.ID, m.Attachments)
+			}
 			for _, a := range m.Attachments {
 				if ui.Button(c, a.Filename).Label("Simpan " + a.Filename).Clicked() {
 					s.saveAttachment(m.ID, a.Filename)
@@ -1094,6 +1142,24 @@ func (s *state) deleteMessage(id int) {
 	})
 }
 
+// toggleStar membalik status bintang pesan (lokal + best-effort \Flagged).
+func (s *state) toggleStar(id int, starred bool) {
+	s.runAction("", func(ctx context.Context) error {
+		return s.svc.ToggleStar(ctx, id, starred)
+	})
+}
+
+// scopeOf memetakan label pilihan cakupan pencarian ke app.SearchScope.
+func scopeOf(label string) app.SearchScope {
+	switch label {
+	case "Akun":
+		return app.ScopeAccount
+	case "Semua":
+		return app.ScopeAll
+	}
+	return app.ScopeFolder
+}
+
 func (s *state) syncSeenAsync(id int, read bool) {
 	if s.win == nil {
 		return
@@ -1177,6 +1243,10 @@ func (s *state) shortcuts(c *ui.Context) {
 		m := s.msgs[s.selected]
 		s.toggleRead(m.ID, m.Unread)
 	}
+	if c.Shortcut(0, ui.KeyS) {
+		m := s.msgs[s.selected]
+		s.toggleStar(m.ID, !m.Starred)
+	}
 	if c.Shortcut(0, ui.KeyDelete) {
 		s.deleteMessage(s.msgs[s.selected].ID)
 	}
@@ -1231,6 +1301,41 @@ func (s *state) saveAttachment(messageID int, filename string) {
 				return
 			}
 			s.notify("Lampiran tersimpan", "success")
+		})
+	}()
+}
+
+// saveAllAttachments meminta satu folder tujuan (dialog native) lalu menulis
+// semua lampiran pesan ke sana di goroutine.
+func (s *state) saveAllAttachments(messageID int, atts []app.Attachment) {
+	dirs, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+		Title:       "Simpan semua lampiran",
+		Directory:   true,
+		ButtonLabel: "Simpan di sini",
+	})
+	if err != nil || len(dirs) == 0 {
+		return
+	}
+	target := dirs[0]
+	win := s.win
+	go func() {
+		var failed int
+		for _, a := range atts {
+			data, _, err := s.svc.AttachmentData(messageID, a.Filename)
+			if err == nil {
+				err = os.WriteFile(filepath.Join(target, filepath.Base(a.Filename)), data, 0o600)
+			}
+			if err != nil {
+				failed++
+				log.Printf("ui: simpan lampiran %s: %v", a.Filename, err)
+			}
+		}
+		win.Update(func() {
+			if failed > 0 {
+				s.notify(fmt.Sprintf("%d dari %d lampiran gagal disimpan", failed, len(atts)), "error")
+				return
+			}
+			s.notify(fmt.Sprintf("%d lampiran tersimpan", len(atts)), "success")
 		})
 	}()
 }

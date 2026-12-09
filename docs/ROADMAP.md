@@ -1,33 +1,31 @@
 # ROADMAP — Karta v0.2
 
+Catatan: bridge IPC untuk Takka (AI agent) dibatalkan — kemungkinan tidak
+akan dikerjakan.
+
 Status: semua fitur MVP v0.1 (PRD §3) sudah terimplementasi, termasuk IMAP IDLE
 yang semula dijadwalkan v0.2 dan OAuth XOAUTH2 yang semula non-goal v0.1.
 Rilis terakhir: v0.4.0.
 
-## Prioritas v0.2
+## Prioritas v0.2 — selesai
 
-### 1. Bridge IPC untuk Takka (AI agent)
-Server local socket (Unix socket / TCP localhost) di repo utama yang mengekspos
-DTO JSON-friendly `internal/app` (ListThreads, ListMessages, GetBody, SendDraft,
-Search, dst.) dengan protokol NDJSON request/response. Klien pertama: Takka
-(Rust). Fondasi: batas abstraksi layering sudah rapi (app bebas ui/mygo).
+### 1. Edit draft dari folder Drafts ✅
+Flag `\Draft` di-cache di SQLite (migrasi v5), tombol "Edit draft" di reading
+pane memuat body + lampiran (ditulis ke file sementara), composer mode `draft`;
+simpan/kirim menggantikan draft lama (`Service.RemoveDraft`).
 
-### 2. Edit draft dari folder Drafts
-Saat ini `SaveDraft` meng-APPEND ke folder Drafts IMAP, tapi draft yang tersimpan
-belum bisa dibuka ulang di composer untuk dilanjutkan/dikirim. Perlu: deteksi
-pesan draft di list (flag `\Draft`), tombol/konteks "Edit", load body + lampiran
-ke composer, hapus draf lama saat kirim/replace.
+### 2. Search per-scope ✅
+Pemilih cakupan Folder/Akun/Semua di search bar, `Service.Search` +
+`store.SearchMessages`; cuplikan FTS5 (`snippet()`) tampil di bawah subjek.
 
-### 3. Search per-scope
-FTS5 sudah ada; tambahkan filter scope (folder aktif / akun aktif / semua) di
-search bar, plus highlight cuplikan hasil (snippet FTS5).
+### 3. Bintang / flag pesan ✅
+`\Flagged` disinkron dari server dan di-cache, kolom bintang di list, shortcut
+`S`, tombol Bintang/Hapus bintang di reading pane; `Service.ToggleStar`
+mengirim flag ke server secara best-effort.
 
-### 4. Bintang / flag pesan
-`Flag \Flagged` IMAP + kolom bintang di list + shortcut `S`. Cache flag di SQLite.
-
-### 5. Multi-aksi lampiran
-"Save All" untuk semua lampiran satu pesan, dan drag-and-drop keluar jika
-didukung toolkit mygo.
+### 4. Multi-aksi lampiran ✅
+"Simpan Semua" memilih satu folder tujuan lalu menulis semua lampiran pesan.
+Drag-and-drop keluar belum ada (belum didukung toolkit mygo).
 
 ## Ditunda / dipertimbangkan
 

@@ -49,10 +49,13 @@ type MessageHeader struct {
 	Date           string
 	Unread         bool
 	HasAttachment  bool
+	Flagged        bool // bintang (\Flagged)
+	Draft          bool // pesan di folder Drafts (\Draft)
 	Size           int
 	ThreadID       string
 	ThreadCount    int
 	IsThreadLatest bool
+	Snippet        string // cuplikan hasil FTS5 (hanya dari pencarian)
 }
 
 // headerCols adalah daftar kolom header pesan untuk SELECT, dengan alias
@@ -62,7 +65,7 @@ const headerCols = `id, folder_id, uid, COALESCE(message_id,''),
 		COALESCE(in_reply_to,''), COALESCE(refs,''), COALESCE(subject,''),
 		COALESCE(sender,''), COALESCE(sender_addr,''), COALESCE(recipients,''),
 		COALESCE(cc,''), COALESCE(date,''), unread, has_attachment, size,
-		COALESCE(thread_id,''), 0 AS thread_count, 0 AS is_thread_latest`
+		flagged, draft, COALESCE(thread_id,''), 0 AS thread_count, 0 AS is_thread_latest`
 
 // MessageBody melengkapi header dengan isi pesan.
 type MessageBody struct {
@@ -281,20 +284,22 @@ func (db *DB) UpsertMessage(m *MessageHeader, body *MessageBody) (int64, error) 
 	}
 	res, err := db.Exec(`INSERT INTO messages
 		(folder_id, uid, message_id, in_reply_to, refs, subject, sender, sender_addr,
-		 recipients, cc, date, unread, has_attachment, size, thread_id,
+		 recipients, cc, date, unread, has_attachment, flagged, draft, size, thread_id,
 		 plain_text, raw_html, fetched)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(folder_id, uid) DO UPDATE SET
 			message_id=excluded.message_id, subject=excluded.subject,
 			sender=excluded.sender, sender_addr=excluded.sender_addr,
 			recipients=excluded.recipients, cc=excluded.cc, date=excluded.date,
 			has_attachment=excluded.has_attachment, size=excluded.size,
+			flagged=excluded.flagged, draft=excluded.draft,
 			in_reply_to=CASE WHEN excluded.in_reply_to!='' THEN excluded.in_reply_to ELSE messages.in_reply_to END,
 			refs=CASE WHEN excluded.refs!='' THEN excluded.refs ELSE messages.refs END,
 			thread_id=CASE WHEN messages.thread_id='' THEN excluded.thread_id ELSE messages.thread_id END`,
 		m.FolderID, m.UID, m.MessageID, m.InReplyTo, m.Refs, m.Subject, m.Sender,
 		m.SenderAddr, m.Recipients, m.Cc, m.Date, boolInt(m.Unread),
-		boolInt(m.HasAttachment), m.Size, threadID, plain, raw, fetched)
+		boolInt(m.HasAttachment), boolInt(m.Flagged), boolInt(m.Draft), m.Size, threadID,
+		plain, raw, fetched)
 	if err != nil {
 		return 0, fmt.Errorf("simpan pesan uid=%d folder=%d: %w", m.UID, m.FolderID, err)
 	}
@@ -628,13 +633,14 @@ func (db *DB) MarkRead(id int64, read bool) error {
 // scanHeaderRow memindai satu baris header sesuai urutan headerCols plus
 // dua kolom agregasi thread (thread_count, is_thread_latest).
 func scanHeaderRow(scan func(...any) error, h *MessageHeader) error {
-	var unread, att, cnt, latest int
+	var unread, att, flag, draft, cnt, latest int
 	if err := scan(&h.ID, &h.FolderID, &h.UID, &h.MessageID, &h.InReplyTo, &h.Refs,
 		&h.Subject, &h.Sender, &h.SenderAddr, &h.Recipients, &h.Cc, &h.Date,
-		&unread, &att, &h.Size, &h.ThreadID, &cnt, &latest); err != nil {
+		&unread, &att, &h.Size, &flag, &draft, &h.ThreadID, &cnt, &latest); err != nil {
 		return err
 	}
 	h.Unread, h.HasAttachment = unread == 1, att == 1
+	h.Flagged, h.Draft = flag == 1, draft == 1
 	h.ThreadCount, h.IsThreadLatest = cnt, latest == 1
 	return nil
 }

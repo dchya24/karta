@@ -45,6 +45,8 @@ type HeaderInfo struct {
 	Recipients    string
 	Date          time.Time
 	Unread        bool
+	Flagged       bool // bintang (\Flagged)
+	Draft         bool // \Draft (pesan tersimpan di folder Drafts)
 	HasAttachment bool
 	Size          int64
 }
@@ -213,6 +215,16 @@ func (cl *Client) FetchRaw(ctx context.Context, mailbox string, uid uint32) ([]b
 
 // SetSeen menyetel atau menghapus flag \Seen pada satu pesan di server IMAP.
 func (cl *Client) SetSeen(ctx context.Context, mailbox string, uid uint32, seen bool) error {
+	return cl.SetFlag(ctx, mailbox, uid, imap.FlagSeen, seen)
+}
+
+// SetFlagged menyetel atau menghapus flag \Flagged (bintang) satu pesan.
+func (cl *Client) SetFlagged(ctx context.Context, mailbox string, uid uint32, flagged bool) error {
+	return cl.SetFlag(ctx, mailbox, uid, imap.FlagFlagged, flagged)
+}
+
+// SetFlag menyetel atau menghapus satu flag pesan di server IMAP.
+func (cl *Client) SetFlag(ctx context.Context, mailbox string, uid uint32, flag imap.Flag, on bool) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -220,13 +232,13 @@ func (cl *Client) SetSeen(ctx context.Context, mailbox string, uid uint32, seen 
 		return fmt.Errorf("SELECT %s: %w", mailbox, err)
 	}
 	op := imap.StoreFlagsDel
-	if seen {
+	if on {
 		op = imap.StoreFlagsAdd
 	}
 	return cl.c.Store(imap.UIDSetNum(imap.UID(uid)), &imap.StoreFlags{
 		Op:     op,
 		Silent: true,
-		Flags:  []imap.Flag{imap.FlagSeen},
+		Flags:  []imap.Flag{flag},
 	}, nil).Close()
 }
 
@@ -361,6 +373,8 @@ func headerFromFetch(m *imapclient.FetchMessageBuffer) HeaderInfo {
 		}
 	}
 	h.Unread = !hasFlag(m.Flags, imap.FlagSeen)
+	h.Flagged = hasFlag(m.Flags, imap.FlagFlagged)
+	h.Draft = hasFlag(m.Flags, imap.FlagDraft)
 	return h
 }
 

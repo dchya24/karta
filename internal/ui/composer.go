@@ -17,7 +17,8 @@ import (
 // composerForm menggambar form Compose/Reply/Reply All/Forward (PRD §3.4).
 func (s *state) composerForm(c *ui.Context) {
 	title := map[string]string{
-		"new": "Email Baru", "reply": "Balas", "reply_all": "Balas Semua", "forward": "Teruskan",
+		"new": "Email Baru", "reply": "Balas", "reply_all": "Balas Semua",
+		"forward": "Teruskan", "draft": "Edit Draft",
 	}[s.composerMode]
 	ui.Text(c, title).Bold().FontSize(18)
 
@@ -72,6 +73,7 @@ func (s *state) composerForm(c *ui.Context) {
 func (s *state) openComposer(mode string) {
 	s.composerOpen = true
 	s.composerMode = mode
+	s.dDraftID = 0
 	s.dTo, s.dCc, s.dSubject, s.dBody = "", "", "", ""
 	s.dFiles, s.dStatus, s.dDoc = nil, "", nil
 
@@ -105,6 +107,43 @@ func (s *state) openComposer(mode string) {
 		s.dBody = "----- Pesan diteruskan -----\nDari: " + m.Sender +
 			"\nSubjek: " + m.Subject + "\n\n" + m.PlainText
 	}
+}
+
+// editDraft memuat draft tersimpan ke composer (body + lampiran). Body yang
+// belum ter-cache diambil dari IMAP di goroutine; mode uji headless langsung.
+func (s *state) editDraft(id int) {
+	win := s.win
+	if win == nil {
+		d, err := s.svc.LoadDraft(context.Background(), id)
+		if err != nil {
+			s.handleErr("Gagal buka draft: ", err)
+			return
+		}
+		s.openDraft(d)
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		d, err := s.svc.LoadDraft(ctx, id)
+		win.Update(func() {
+			if err != nil {
+				s.handleErr("Gagal buka draft: ", err)
+				return
+			}
+			s.openDraft(d)
+		})
+	}()
+}
+
+// openDraft mengisi composer dari draft tersimpan; DraftID membuat simpan/kirim
+// menggantikan draft lama, bukan menambah salinan baru.
+func (s *state) openDraft(d *app.Draft) {
+	s.composerOpen = true
+	s.composerMode = "draft"
+	s.dDraftID = d.DraftID
+	s.dTo, s.dCc, s.dSubject, s.dBody = d.To, d.Cc, d.Subject, d.Body
+	s.dFiles, s.dStatus, s.dDoc = d.Attachments, "", nil
 }
 
 // openMailto membuka composer baru dengan tujuan dan subjek dari tautan mailto:.
@@ -196,6 +235,7 @@ func (s *state) draftFromForm() app.Draft {
 		Subject:     s.dSubject,
 		Body:        body,
 		Attachments: s.dFiles,
+		DraftID:     s.dDraftID,
 	}
 }
 
@@ -248,6 +288,7 @@ func (s *state) saveDraftToIMAP() {
 func (s *state) closeComposer() {
 	s.composerOpen = false
 	s.composerMode = ""
+	s.dDraftID = 0
 	s.dTo, s.dCc, s.dSubject, s.dBody = "", "", "", ""
 	s.dFiles, s.dStatus, s.dDoc = nil, "", nil
 }

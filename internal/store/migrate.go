@@ -69,6 +69,10 @@ var migrations = []string{
 	`ALTER TABLE messages ADD COLUMN thread_id TEXT NOT NULL DEFAULT '';
 	ALTER TABLE messages ADD COLUMN refs TEXT NOT NULL DEFAULT '';
 	CREATE INDEX idx_messages_thread ON messages(folder_id, thread_id, date DESC, uid DESC)`,
+	// v5: flag bintang (\Flagged) dan penanda draft (\Draft) dari server,
+	// di-cache agar daftar pesan tidak perlu FETCH ulang.
+	`ALTER TABLE messages ADD COLUMN flagged INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE messages ADD COLUMN draft INTEGER NOT NULL DEFAULT 0`,
 }
 
 // threadSchemaVersion adalah versi migrasi yang menambah kolom thread.

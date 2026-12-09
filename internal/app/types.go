@@ -31,19 +31,31 @@ type Folder struct {
 // percakapan: daftar thread menampilkan 1 baris per thread dengan jumlah
 // anggota; barisnya adalah pesan terbaru thread.
 type MessageHeader struct {
-	ID            int    `json:"id"`
-	FolderID      int    `json:"folderId"`
-	UID           int    `json:"uid"`
-	Subject       string `json:"subject"`
-	Sender        string `json:"sender"`
-	SenderAddr    string `json:"senderAddr"`
-	Date          string `json:"date"`
-	Unread        bool   `json:"unread"`
-	HasAttachment bool   `json:"hasAttachment"`
-	ThreadID      string `json:"threadId,omitempty"`
-	ThreadCount   int    `json:"threadCount,omitempty"`
-	IsThreadLatest bool  `json:"isThreadLatest,omitempty"`
+	ID             int    `json:"id"`
+	FolderID       int    `json:"folderId"`
+	UID            int    `json:"uid"`
+	Subject        string `json:"subject"`
+	Sender         string `json:"sender"`
+	SenderAddr     string `json:"senderAddr"`
+	Date           string `json:"date"`
+	Unread         bool   `json:"unread"`
+	HasAttachment  bool   `json:"hasAttachment"`
+	Starred        bool   `json:"starred"`
+	Draft          bool   `json:"draft"`
+	ThreadID       string `json:"threadId,omitempty"`
+	ThreadCount    int    `json:"threadCount,omitempty"`
+	IsThreadLatest bool   `json:"isThreadLatest,omitempty"`
+	Snippet        string `json:"snippet,omitempty"` // cuplikan hasil pencarian
 }
+
+// SearchScope menentukan cakupan pencarian pesan.
+type SearchScope string
+
+const (
+	ScopeFolder  SearchScope = "folder"
+	ScopeAccount SearchScope = "account"
+	ScopeAll     SearchScope = "all"
+)
 
 // Attachment adalah lampiran satu pesan.
 type Attachment struct {
@@ -86,4 +98,7 @@ type Draft struct {
 	Subject     string   `json:"subject"`
 	Body        string   `json:"body"`
 	Attachments []string `json:"attachments"`
+	// DraftID > 0 berarti draft ini hasil edit draft tersimpan: simpan/kirim
+	// menggantikan draft lama itu (bukan menambah salinan baru).
+	DraftID int `json:"draftId,omitempty"`
 }

@@ -54,6 +54,11 @@ type flagSetter interface {
 	SetSeen(ctx context.Context, mailbox string, uid uint32, seen bool) error
 }
 
+// starSetter adalah flagSetter yang juga mendukung \Flagged (bintang).
+type starSetter interface {
+	SetFlagged(ctx context.Context, mailbox string, uid uint32, flagged bool) error
+}
+
 type messageMover interface {
 	MoveMessage(ctx context.Context, srcMailbox string, uid uint32, destMailbox string) (uint32, error)
 	DeleteMessage(ctx context.Context, mailbox string, uid uint32) error
@@ -264,8 +269,10 @@ func headerDTO(r store.MessageHeader) MessageHeader {
 	return MessageHeader{ID: r.ID, FolderID: r.FolderID,
 		UID: r.UID, Subject: r.Subject, Sender: r.Sender,
 		SenderAddr: r.SenderAddr, Date: r.Date, Unread: r.Unread,
-		HasAttachment: r.HasAttachment, ThreadID: r.ThreadID,
-		ThreadCount: r.ThreadCount, IsThreadLatest: r.IsThreadLatest}
+		HasAttachment: r.HasAttachment, Starred: r.Flagged, Draft: r.Draft,
+		ThreadID:    r.ThreadID,
+		ThreadCount: r.ThreadCount, IsThreadLatest: r.IsThreadLatest,
+		Snippet: r.Snippet}
 }
 
 // PeekMessage mengembalikan pesan dari cache lokal tanpa jaringan (aman
@@ -278,7 +285,7 @@ func (s *Service) PeekMessage(id int) (*Message, error) {
 	m := &Message{MessageHeader: MessageHeader{ID: h.ID, FolderID: h.FolderID,
 		UID: h.UID, Subject: h.Subject, Sender: h.Sender,
 		SenderAddr: h.SenderAddr, Date: h.Date, Unread: h.Unread,
-		HasAttachment: h.HasAttachment},
+		HasAttachment: h.HasAttachment, Starred: h.Flagged, Draft: h.Draft},
 		To: h.Recipients, Cc: h.Cc, PlainText: b.PlainText, RawHTML: b.RawHTML, Fetched: b.Fetched}
 	atts, err := s.db.ListAttachments(int64(id))
 	if err == nil {
@@ -313,7 +320,7 @@ func (s *Service) GetMessage(ctx context.Context, id int) (*Message, error) {
 	m := &Message{MessageHeader: MessageHeader{ID: h.ID, FolderID: h.FolderID,
 		UID: h.UID, Subject: h.Subject, Sender: h.Sender,
 		SenderAddr: h.SenderAddr, Date: h.Date, Unread: h.Unread,
-		HasAttachment: h.HasAttachment},
+		HasAttachment: h.HasAttachment, Starred: h.Flagged, Draft: h.Draft},
 		To: h.Recipients, Cc: h.Cc, PlainText: b.PlainText, RawHTML: b.RawHTML, Fetched: b.Fetched}
 	atts, err := s.db.ListAttachments(int64(id))
 	if err == nil {
@@ -327,6 +334,55 @@ func (s *Service) GetMessage(ctx context.Context, id int) (*Message, error) {
 		m.Unread = false
 	}
 	return m, nil
+}
+
+// ToggleStar menyimpan status bintang pesan secara lokal lalu menyinkronkan
+// \Flagged ke server IMAP (best-effort: gagal sync menjadi SyncWarning).
+func (s *Service) ToggleStar(ctx context.Context, id int, flagged bool) error {
+	if err := s.db.SetFlagged(int64(id), flagged); err != nil {
+		return err
+	}
+	h, _, err := s.db.GetMessage(int64(id))
+	if err != nil || h.UID <= 0 {
+		return nil
+	}
+	folder, acc, err := s.messageLocation(int64(h.FolderID))
+	if err != nil {
+		return nil
+	}
+	cl, err := s.dialIMAP(ctx, acc)
+	if err != nil {
+		return &SyncWarning{Msg: fmt.Sprintf("bintang lokal, sync \\Flagged gagal: %v", err)}
+	}
+	defer cl.Close()
+	if fs, ok := cl.(starSetter); ok {
+		if err := fs.SetFlagged(ctx, folder.Name, uint32(h.UID), flagged); err != nil {
+			return &SyncWarning{Msg: fmt.Sprintf("bintang lokal, set \\Flagged gagal: %v", err)}
+		}
+	}
+	return nil
+}
+
+// Search mencari pesan lewat FTS5 lokal dengan cakupan folder aktif, akun
+// aktif, atau semua akun.
+func (s *Service) Search(scope SearchScope, folderID, accountID int, query string) ([]MessageHeader, error) {
+	var fID, aID int64
+	switch scope {
+	case ScopeAccount:
+		aID = int64(accountID)
+	case ScopeAll:
+	default:
+		fID = int64(folderID)
+	}
+	rows, err := s.db.SearchMessages(query, fID, aID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]MessageHeader, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, headerDTO(r))
+	}
+	return out, nil
 }
 
 // fetchAndStoreBody mengambil raw pesan dari IMAP, mem-parse, menyimpan isi.
@@ -698,6 +754,7 @@ func (s *Service) tryRefreshAccount(ctx context.Context, acc store.Account) erro
 				Subject: h.Subject,
 				Sender:  h.Sender, SenderAddr: h.SenderAddr, Recipients: recips, Cc: h.Cc,
 				Date: h.Date.UTC().Format(time.RFC3339), Unread: h.Unread,
+				Flagged: h.Flagged, Draft: h.Draft,
 				HasAttachment: h.HasAttachment, Size: int(h.Size)}
 			if _, err := s.db.UpsertMessage(&sh, nil); err != nil {
 				return err

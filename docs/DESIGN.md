@@ -116,16 +116,20 @@ type MessageHeader struct{ // ringan utk list, tanpa body
   ID, FolderID int; UID int
   Subject, Sender, Date string
   Unread, HasAttachment bool
+  Starred, Draft bool      // flag \Flagged & \Draft (cache migrasi v5)
+  Snippet string           // cuplikan FTS5 saat pencarian
 }
 type Message struct { MessageHeader; To, Cc string; PlainText, RawHTML string
   Attachments []Attachment }
 type Attachment struct{ ID int; MessageID int; Filename, ContentType string; Size int }
-type Draft struct{ To, Cc, Subject, Body string; Attachments []string }
+type Draft struct{ To, Cc, Subject, Body string; Attachments []string; DraftID int }
 ```
 
 Service interface utama: `AddAccount`, `ListAccounts`, `RemoveAccount`, `ListFolders`,
-`ListMessages(folderID, q string)`, `GetMessage(id)`, `MarkRead(id, bool)`,
-`Archive(id)`, `Delete(id)`, `SaveDraft(d)`, `Send(d, ctx)`, `Refresh(ctx)`.
+`ListMessages(folderID, q string)`, `Search(scope, folderID, accountID, q)`,
+`GetMessage(id)`, `MarkRead(id, bool)`, `ToggleStar(id, bool)`,
+`Archive(id)`, `Delete(id)`, `SaveDraft(d)`, `LoadDraft(id)`, `RemoveDraft(id)`,
+`Send(d, ctx)`, `Refresh(ctx)`.
 
 ## 6. HTML→text converter (internal/mail/htmltotext.go)
 

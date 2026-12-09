@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/emersion/go-imap/v2"
@@ -66,6 +68,13 @@ func (s *Service) SendDraft(ctx context.Context, accountID int, d Draft) error {
 		TLS: acc.SMTPTLS, User: acc.Email, Pass: secret, Auth: method}, out); err != nil {
 		return err
 	}
+	// Pesan terkirim: draft asalnya tidak perlu disimpan lagi (best-effort,
+	// kegagalan hanya dicatat — email sudah berangkat).
+	if d.DraftID > 0 {
+		if err := s.RemoveDraft(ctx, d.DraftID); err != nil {
+			log.Printf("app: hapus draft %d setelah kirim: %v", d.DraftID, err)
+		}
+	}
 
 	// Salinan ke Sent, best-effort: kegagalan dilaporkan sebagai SyncWarning
 	// agar UI menampilkannya (pesan tetap terkirim).
@@ -103,7 +112,9 @@ func (s *Service) SendDraft(ctx context.Context, accountID int, d Draft) error {
 	return nil
 }
 
-// SaveDraft menyimpan draft ke folder Drafts IMAP akun.
+// SaveDraft menyimpan draft ke folder Drafts IMAP akun. Bila draft berasal
+// dari draft tersimpan (DraftID > 0), draft lama dihapus setelah yang baru
+// tersimpan — tidak ada duplikat di folder Drafts.
 func (s *Service) SaveDraft(ctx context.Context, accountID int, d Draft) error {
 	acc, err := s.accountByID(accountID)
 	if err != nil {
@@ -126,7 +137,74 @@ func (s *Service) SaveDraft(ctx context.Context, accountID int, d Draft) error {
 	if err != nil {
 		return err
 	}
-	return ap.Append(ctx, box, data, imap.FlagDraft)
+	if err := ap.Append(ctx, box, data, imap.FlagDraft); err != nil {
+		return err
+	}
+	if d.DraftID > 0 {
+		return s.RemoveDraft(ctx, d.DraftID)
+	}
+	return nil
+}
+
+// LoadDraft memuat draft tersimpan ke bentuk Draft yang bisa diedit: body
+// di-fetch bila belum ter-cache, lampiran ditulis ke file sementara agar bisa
+// dilampirkan ulang ke composer.
+func (s *Service) LoadDraft(ctx context.Context, id int) (*Draft, error) {
+	m, err := s.GetMessage(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	d := &Draft{To: m.To, Cc: m.Cc, Subject: m.Subject,
+		Body: m.PlainText, DraftID: m.ID}
+	blobs, err := s.db.ListAttachmentBlobs(int64(id))
+	if err != nil {
+		return nil, err
+	}
+	if len(blobs) == 0 {
+		return d, nil
+	}
+	dir, err := os.MkdirTemp("", "karta-draft-")
+	if err != nil {
+		return nil, fmt.Errorf("buat direktori lampiran draft: %w", err)
+	}
+	for _, b := range blobs {
+		path := filepath.Join(dir, filepath.Base(b.Filename))
+		if err := os.WriteFile(path, b.Data, 0o600); err != nil {
+			return nil, fmt.Errorf("tulis lampiran draft %q: %w", b.Filename, err)
+		}
+		d.Attachments = append(d.Attachments, path)
+	}
+	return d, nil
+}
+
+// RemoveDraft menghapus draft tersimpan dari perangkat dan server (best-effort
+// untuk sisi server: kegagalan menjadi SyncWarning).
+func (s *Service) RemoveDraft(ctx context.Context, id int) error {
+	h, _, err := s.db.GetMessage(int64(id))
+	if err != nil {
+		return err
+	}
+	folder, acc, err := s.messageLocation(int64(h.FolderID))
+	if err != nil {
+		return err
+	}
+	if err := s.db.DeleteMessage(int64(id)); err != nil {
+		return err
+	}
+	if h.UID <= 0 {
+		return nil
+	}
+	cl, err := s.dialIMAP(ctx, acc)
+	if err != nil {
+		return &SyncWarning{Msg: fmt.Sprintf("draft dihapus lokal, hapus di server gagal: %v", err)}
+	}
+	defer cl.Close()
+	if mv, ok := cl.(messageMover); ok {
+		if err := mv.DeleteMessage(ctx, folder.Name, uint32(h.UID)); err != nil {
+			return &SyncWarning{Msg: fmt.Sprintf("draft dihapus lokal, expunge server gagal: %v", err)}
+		}
+	}
+	return nil
 }
 
 // isGoogleAccount true untuk Gmail/Google Workspace: SMTP submission Google
