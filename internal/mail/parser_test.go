@@ -127,3 +127,16 @@ func TestParseMessageThreadHeaders(t *testing.T) {
 		t.Fatalf("header thread seharusnya kosong: %+v", plain)
 	}
 }
+
+func TestParsePrefersHTMLWhenPlainIsGenerated(t *testing.T) {
+	raw := "From: a@b.test\r\nSubject: x\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=B\r\n\r\n" +
+		"--B\r\nContent-Type: text/plain\r\n\r\n%%str_to_replace_open_tracking%%\r\nlogo\r\n--B\r\n" +
+		"Content-Type: text/html\r\n\r\n<p>Halo</p>\r\n--B--\r\n"
+	m, err := ParseMessage([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.PlainText != "Halo" {
+		t.Fatalf("got %q", m.PlainText)
+	}
+}

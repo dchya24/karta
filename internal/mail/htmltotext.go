@@ -2,8 +2,28 @@ package mail
 
 import (
 	"golang.org/x/net/html"
+	"regexp"
 	"strings"
 )
+
+// hiddenStyle mendeteksi elemen yang disembunyikan lewat CSS inline
+// (preheader, teks khusus Outlook); font-size:0 sengaja tidak dipakai karena
+// layout MJML/inline-block memakainya pada wrapper yang isinya tetap tampil — klien web tidak menampilkannya.
+var hiddenStyle = regexp.MustCompile(`(?i)display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|max-height\s*:\s*0(px)?\s*(;|!|$)`)
+
+func isHidden(n *html.Node) bool {
+	for _, a := range n.Attr {
+		switch a.Key {
+		case "hidden":
+			return true
+		case "style":
+			if hiddenStyle.MatchString(a.Val) {
+				return true
+			}
+		}
+	}
+	return false
+}
 
 // blockTags membuka paragraf baru sebelum dan sesudah kontennya.
 var blockTags = map[string]bool{
@@ -38,7 +58,7 @@ func writeNode(n *html.Node, b *strings.Builder) {
 			b.WriteString(" ")
 		}
 	case html.ElementNode:
-		if skipTags[n.Data] {
+		if skipTags[n.Data] || n.Data == "img" || isHidden(n) {
 			return
 		}
 		if n.Data == "br" {
@@ -83,6 +103,10 @@ func writeLink(a *html.Node, b *strings.Builder) {
 		return
 	}
 	if text == "" {
+		// Tautan tanpa teks (mis. hanya membungkus gambar/logo) hanya noise.
+		if hasImage(a) {
+			return
+		}
 		b.WriteString(href)
 	} else {
 		b.WriteString("(")
@@ -110,4 +134,13 @@ func collapseBlankLines(s string) string {
 		prevBlank = blank
 	}
 	return strings.TrimRight(b.String(), "\n")
+}
+
+func hasImage(n *html.Node) bool {
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if (c.Type == html.ElementNode && c.Data == "img") || hasImage(c) {
+			return true
+		}
+	}
+	return false
 }

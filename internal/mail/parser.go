@@ -3,6 +3,7 @@ package mail
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 	"time"
 
@@ -94,9 +95,14 @@ func ParseMessage(raw []byte) (*Message, error) {
 		}
 	}
 
+	plain = strings.ReplaceAll(plain, "\r\n", "\n")
 	msg.PlainText = plain
-	if msg.PlainText == "" && htmlBody != "" {
-		msg.PlainText = HTMLToText(htmlBody)
+	if htmlBody != "" && (plain == "" || plainLooksGenerated(plain)) {
+		// Bagian text/plain kosong atau hasil auto-generate pengirim (dump
+		// tautan pelacak, placeholder template): versi HTML lebih bersih.
+		if t := HTMLToText(htmlBody); t != "" {
+			msg.PlainText = t
+		}
 	}
 	msg.RawHTML = htmlBody
 	return msg, nil
@@ -117,4 +123,15 @@ func formatAddressList(h *mail.Header, key string) string {
 		}
 	}
 	return strings.Join(parts, ", ")
+}
+
+var (
+	templatePlaceholder = regexp.MustCompile(`%%[A-Za-z0-9_]+%%`)
+	bracketedURLLine    = regexp.MustCompile(`(?m)^\[https?://[^\]\s]+\]`)
+)
+
+// plainLooksGenerated mendeteksi text/plain yang jelas hanyalah dump otomatis
+// dari HTML: placeholder template yang tidak terisi atau banyak tautan "[url]".
+func plainLooksGenerated(s string) bool {
+	return templatePlaceholder.MatchString(s) || len(bracketedURLLine.FindAllStringIndex(s, 3)) >= 2
 }

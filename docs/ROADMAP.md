@@ -5,7 +5,7 @@ akan dikerjakan.
 
 Status: semua fitur MVP v0.1 (PRD §3) sudah terimplementasi, termasuk IMAP IDLE
 yang semula dijadwalkan v0.2 dan OAuth XOAUTH2 yang semula non-goal v0.1.
-Rilis terakhir: v0.4.0.
+Rilis terakhir: v0.4.1.
 
 ## Prioritas v0.2 — selesai
 

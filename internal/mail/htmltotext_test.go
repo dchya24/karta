@@ -51,3 +51,13 @@ func TestHTMLToTextListAndBreak(t *testing.T) {
 		}
 	}
 }
+
+func TestHTMLToTextSkipsHiddenAndImageLinks(t *testing.T) {
+	in := `<div style="display:none;max-height:0">Preheader rahasia</div>` +
+		`<a href="https://x.test/track"><img src="l.png" alt="logo"></a>` +
+		`<p>Halo <b>Dunia</b></p><span hidden>sembunyi</span>`
+	got := HTMLToText(in)
+	if got != "Halo Dunia" {
+		t.Fatalf("got %q", got)
+	}
+}
